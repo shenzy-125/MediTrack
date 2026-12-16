@@ -1,0 +1,14 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pharmacies/{{pharmacyId}}/inventory"
+method: PUT
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "items": [
+        { "medicineId": {{medicineId}}, "quantity": 20, "price": 10.00 }
+      ]
+    }
+order: 5000

@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/enquiries"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": {{userId}},
+      "pharmacyId": {{pharmacyId}},
+      "medicineId": {{medicineId}},
+      "message": "Please confirm whether this medicine is available."
+    }
+order: 6000

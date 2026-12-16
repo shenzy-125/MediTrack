@@ -1,0 +1,15 @@
+$kind: http-request
+url: "{{baseUrl}}/api/reservations"
+method: POST
+headers:
+  Content-Type: application/json
+body:
+  type: json
+  content: |-
+    {
+      "userId": {{userId}},
+      "pharmacyId": {{pharmacyId}},
+      "medicineId": {{medicineId}},
+      "quantity": 1
+    }
+order: 7000

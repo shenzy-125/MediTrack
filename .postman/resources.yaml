@@ -1,0 +1,13 @@
+# Use this workspace to collaborate
+workspace:
+  id: cb69a325-ec9b-4330-8757-6d85aa47b230
+
+localResources:
+  collections:
+    - ../backend/MediTrack API
+
+# Each entry here maps a local resource to one or more corresponding objects in Postman Cloud
+
+cloudResources:
+  collections:
+    ../postman/collections/MediTrack API: 5e6d6432-7766-40e2-92e5-2e1ebe640758

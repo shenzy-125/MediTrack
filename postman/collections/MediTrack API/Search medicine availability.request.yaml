@@ -1,0 +1,7 @@
+$kind: http-request
+url: "{{baseUrl}}/api/medicines?q=paracetamol&location=Mumbai"
+method: GET
+queryParams:
+  q: paracetamol
+  location: Mumbai
+order: 2000

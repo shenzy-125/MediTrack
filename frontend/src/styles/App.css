@@ -1,0 +1,133 @@
+.navbar {
+  align-items: center;
+  border-bottom: 1px solid #e3e8e6;
+  display: flex;
+  justify-content: space-between;
+  padding: 1rem clamp(1rem, 5vw, 4rem);
+}
+
+.navbar a {
+  color: #183a32;
+  text-decoration: none;
+}
+
+.navbar nav {
+  display: flex;
+  gap: 1.5rem;
+}
+
+.brand {
+  font-size: 1.25rem;
+  font-weight: 750;
+}
+
+.home-page {
+  margin: 0 auto;
+  max-width: 760px;
+  padding: clamp(4rem, 12vh, 8rem) 1.5rem;
+  text-align: center;
+}
+
+.home-page h1 {
+  color: #183a32;
+  font-size: clamp(2.25rem, 6vw, 4rem);
+  letter-spacing: -0.04em;
+  line-height: 1.08;
+  margin: 0.5rem 0 1rem;
+}
+
+.home-page > p:not(.eyebrow) {
+  color: #53635e;
+  font-size: 1.1rem;
+}
+
+.eyebrow {
+  color: #16805f;
+  font-size: 0.8rem;
+  font-weight: 700;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+}
+
+.search-bar {
+  display: flex;
+  gap: 0.75rem;
+  margin: 2rem auto 0;
+  max-width: 620px;
+}
+
+.results-page {
+  margin: 0 auto;
+  max-width: 900px;
+  padding: 3rem 1.5rem;
+}
+
+.results-page h1 { color: #183a32; margin-bottom: 0.35rem; }
+.results-location { color: #53635e; margin-top: 0; }
+.results-list { display: grid; gap: 1rem; margin-top: 2rem; }
+.medicine-card h2 { color: #183a32; margin: 0 0 0.25rem; }
+.medicine-card p { color: #53635e; margin: 0.45rem 0; }
+.card-heading, .card-footer { align-items: center; display: flex; gap: 1rem; justify-content: space-between; }
+.pharmacy-name { font-weight: 650; }
+.card-footer { border-top: 1px solid #e3e8e6; margin-top: 1rem; padding-top: 0.8rem; }
+.card-footer small { color: #66756f; text-align: right; }
+.error-message { color: #a32626; }
+.success-message { color: #16805f; }
+.auth-page { display: grid; min-height: calc(100vh - 4rem); padding: 2rem 1rem; place-items: center; }
+.auth-card { background: #fff; border: 1px solid #e3e8e6; border-radius: 1rem; max-width: 440px; padding: 2rem; width: 100%; }
+.auth-card h1 { color: #183a32; margin: 0.4rem 0; }
+.auth-intro { color: #53635e; margin-bottom: 1.5rem; }
+.auth-form { display: grid; gap: 1rem; }
+.auth-form label { color: #344840; display: grid; font-size: 0.92rem; font-weight: 600; gap: 0.4rem; }
+.auth-form input, .auth-form select { background: white; border: 1px solid #cbd6d1; border-radius: 0.55rem; font: inherit; padding: 0.75rem; }
+.auth-form > button { background: #16805f; border: 0; border-radius: 0.6rem; color: white; cursor: pointer; font: inherit; font-weight: 650; padding: 0.85rem; }
+.auth-form > button:disabled { cursor: wait; opacity: 0.7; }
+.auth-switch { color: #53635e; font-size: 0.92rem; margin-bottom: 0; text-align: center; }
+.auth-switch button { background: none; border: 0; color: #16805f; cursor: pointer; font: inherit; font-weight: 700; padding: 0; }
+
+.search-bar input {
+  border: 1px solid #cbd6d1;
+  border-radius: 0.6rem;
+  flex: 1;
+  font: inherit;
+  min-width: 0;
+  padding: 0.9rem 1rem;
+}
+
+.search-bar button {
+  background: #16805f;
+  border: 0;
+  border-radius: 0.6rem;
+  color: white;
+  cursor: pointer;
+  font: inherit;
+  font-weight: 650;
+  padding: 0.9rem 1.25rem;
+}
+
+.medicine-card {
+  background: white;
+  border: 1px solid #e3e8e6;
+  border-radius: 0.75rem;
+  padding: 1rem;
+}
+
+.availability {
+  color: #16805f;
+  font-weight: 650;
+}
+
+.visually-hidden {
+  clip: rect(0, 0, 0, 0);
+  clip-path: inset(50%);
+  height: 1px;
+  overflow: hidden;
+  position: absolute;
+  white-space: nowrap;
+  width: 1px;
+}
+
+@media (max-width: 520px) {
+  .search-bar { flex-direction: column; }
+  .card-heading, .card-footer { align-items: flex-start; flex-direction: column; }
+}

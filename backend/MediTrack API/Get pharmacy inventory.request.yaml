@@ -1,0 +1,4 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pharmacies/{{pharmacyId}}/inventory"
+method: GET
+order: 4000

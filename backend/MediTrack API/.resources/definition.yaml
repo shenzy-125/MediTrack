@@ -1,0 +1,7 @@
+$kind: collection
+description: Local requests for the MediTrack Express API. Start the API at localhost:3001 and initialize the database before sending database-backed requests.
+variables:
+  baseUrl: http://localhost:3001
+  userId: "1"
+  pharmacyId: "1"
+  medicineId: "1"

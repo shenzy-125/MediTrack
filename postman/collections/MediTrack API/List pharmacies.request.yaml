@@ -1,0 +1,6 @@
+$kind: http-request
+url: "{{baseUrl}}/api/pharmacies?location=Mumbai"
+method: GET
+queryParams:
+  location: Mumbai
+order: 3000
