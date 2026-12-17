@@ -67,4 +67,4 @@ Import the requests under `postman/collections/MediTrack API` and use the `postm
 
 ## AI assistant setup
 
-The assistant supports Gemini by default. Add `GEMINI_API_KEY=your-key` to `backend/.env` and restart the backend. To use OpenAI instead, set `AI_PROVIDER=openai` and `OPENAI_API_KEY=your-key`. Provider keys stay on the backend and must not be placed in frontend files. The assistant responds with role-scoped MediTrack context and does not provide medical diagnosis or treatment advice.
+The assistant supports Gemini by default (`gemini-3.8-flash`). Add `GEMINI_API_KEY=your-key` to `backend/.env` and restart the backend. To use another supported Gemini model, change `GEMINI_MODEL`. To use OpenAI instead, set `AI_PROVIDER=openai` and `OPENAI_API_KEY=your-key`. Provider keys stay on the backend and must not be placed in frontend files. The assistant responds with role-scoped MediTrack context and does not provide medical diagnosis or treatment advice.

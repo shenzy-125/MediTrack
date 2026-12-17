@@ -115,14 +115,17 @@ async function askOpenAI(apiKey, instructions, messages) {
 }
 
 async function askGemini(apiKey, instructions, messages) {
-  const model = process.env.GEMINI_MODEL || 'gemini-2.5-flash'
-  const response = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`, {
+  const model = process.env.GEMINI_MODEL || 'gemini-3.8-flash'
+  const conversation = messages.map(({ role, content }) => `${role === 'assistant' ? 'MediTrack Assistant' : 'User'}: ${content}`).join('\n\n')
+  const response = await fetch('https://generativelanguage.googleapis.com/v1beta/interactions', {
     method: 'POST',
     headers: { 'x-goog-api-key': apiKey, 'Content-Type': 'application/json' },
     body: JSON.stringify({
-      systemInstruction: { parts: [{ text: instructions }] },
-      contents: messages.map(({ role, content }) => ({ role: role === 'assistant' ? 'model' : 'user', parts: [{ text: content }] })),
-      generationConfig: { maxOutputTokens: 700, temperature: 0.4 },
+      model,
+      system_instruction: instructions,
+      input: conversation,
+      store: false,
+      generation_config: { max_output_tokens: 700, thinking_level: 'low' },
     }),
     signal: AbortSignal.timeout(30000),
   })
@@ -133,7 +136,8 @@ async function askGemini(apiKey, instructions, messages) {
     error.providerMessage = error.message
     throw error
   }
-  const answer = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim()
+  const answer = data.output_text || data.steps?.filter((step) => step.type === 'model_output')
+    .flatMap((step) => step.content || []).filter((part) => part.type === 'text').map((part) => part.text || '').join('').trim()
   if (!answer) throw new Error('Gemini returned an empty response.')
   return answer
 }

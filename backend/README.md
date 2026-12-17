@@ -37,6 +37,6 @@ npm run dev
 
 ## AI assistant
 
-The assistant supports Gemini (default) and OpenAI. Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`, or set `AI_PROVIDER=openai` and `OPENAI_API_KEY`. Optional model overrides are `GEMINI_MODEL` and `OPENAI_MODEL`. Restart the backend after changing `.env`. Keep provider keys out of frontend files and source control. The assistant is designed for MediTrack product guidance and operational summaries; it does not provide diagnosis, treatment, or dosage guidance.
+The assistant supports Gemini (default model `gemini-3.8-flash`) and OpenAI. Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`, or set `AI_PROVIDER=openai` and `OPENAI_API_KEY`. Optional model overrides are `GEMINI_MODEL` and `OPENAI_MODEL`. Restart the backend after changing `.env`. Keep provider keys out of frontend files and source control. The assistant is designed for MediTrack product guidance and operational summaries; it does not provide diagnosis, treatment, or dosage guidance.
 
 Protected write routes validate the signed-in role and derive the user ID from the token. Do not commit `.env` or use development credentials in production.
