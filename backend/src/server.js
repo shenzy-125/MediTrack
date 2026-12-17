@@ -3,8 +3,9 @@ import app from './app.js'
 import { pool } from './db.js'
 
 const port = Number(process.env.PORT) || 3001
-const server = app.listen(port, () => {
-  console.log(`MediTrack API listening on http://localhost:${port}`)
+const host = process.env.HOST || '127.0.0.1'
+const server = app.listen(port, host, () => {
+  console.log(`MediTrack API listening on http://${host}:${port}`)
 })
 
 function shutdown() {

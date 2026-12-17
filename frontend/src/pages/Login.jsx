@@ -23,8 +23,22 @@ export default function Login() {
         headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify(form),
       })
-      const data = await response.json()
+      const responseBody = await response.text()
+      let data = {}
+      if (responseBody.trim()) {
+        try {
+          data = JSON.parse(responseBody)
+        } catch {
+          throw new Error(`The API returned a non-JSON response (HTTP ${response.status}). Check the backend terminal for an error.`)
+        }
+      } else {
+        throw new Error(`The API returned an empty response (HTTP ${response.status}). Make sure the backend is running on port 3001 and PostgreSQL is running.`)
+      }
       if (!response.ok) throw new Error(data.error || 'Could not sign in. Please try again.')
+
+      if (!data.token || !data.user) {
+        throw new Error('The API response did not include a session. Restart the backend and try again.')
+      }
 
       localStorage.setItem('meditrak_token', data.token)
       localStorage.setItem('meditrak_user', JSON.stringify(data.user))
