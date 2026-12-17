@@ -1,2 +1,8 @@
 name: Globals
-values: []
+values:
+  - key: baseUrl
+    value: http://localhost:3001
+    enabled: true
+  - key: token
+    value: ''
+    enabled: true
