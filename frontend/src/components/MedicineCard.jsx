@@ -3,9 +3,12 @@ import { useState } from 'react'
 export default function MedicineCard({ medicine, onReserve, onEnquire, onReport, busy }) {
   const [showEnquiry, setShowEnquiry] = useState(false)
   const [message, setMessage] = useState('Can you confirm this medicine is available?')
-  const updatedAt = medicine.updated_at
-    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(medicine.updated_at))
+  const updateTime = medicine.updated_at ? new Date(medicine.updated_at) : null
+  const hasValidUpdateTime = Boolean(updateTime && !Number.isNaN(updateTime.getTime()))
+  const updatedAt = hasValidUpdateTime
+    ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(updateTime)
     : 'Update time unavailable'
+  const stockMayBeStale = !hasValidUpdateTime || Date.now() - updateTime.getTime() > 24 * 60 * 60 * 1000
 
   return (
     <article className="medicine-card">
@@ -21,7 +24,7 @@ export default function MedicineCard({ medicine, onReserve, onEnquire, onReport,
       {medicine.manufacturer && <p>Manufacturer: {medicine.manufacturer}</p>}
       <div className="card-footer">
         <strong>{new Intl.NumberFormat(undefined, { style: 'currency', currency: 'INR' }).format(Number(medicine.price))}</strong>
-        <small>Updated {updatedAt}</small>
+        <small className={stockMayBeStale ? 'inventory-updated inventory-stale' : 'inventory-updated'}>{stockMayBeStale && 'Stock may be outdated · '}{hasValidUpdateTime ? `Updated ${updatedAt}` : 'Confirm stock with the pharmacy'}</small>
       </div>
       <div className="card-actions">
         <button type="button" onClick={() => onReserve(medicine)} disabled={busy}>Reserve one</button>

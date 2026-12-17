@@ -179,7 +179,7 @@ export default function PharmacyDashboard() {
             <h2>Reservations</h2>
             {reservations.map((item) => <article className="request-row" key={item.reservation_id}>
               <div><strong>{item.medicine_name} · {item.quantity}</strong><p>{item.customer_name} · {item.customer_email}</p><small>{new Date(item.created_at).toLocaleString()}</small></div>
-              <div className="request-controls"><span className="status-pill">{item.status}</span><select value={item.status} onChange={(e) => changeStatus('/api/reservations', item.reservation_id, e.target.value, setReservations, reservations, 'Reservation')} disabled={busy}><option value="pending">pending</option><option value="confirmed">confirmed</option><option value="cancelled">cancelled</option><option value="fulfilled">fulfilled</option></select></div>
+              <div className="request-controls"><span className="status-pill">{item.status}</span><select value={item.status} onChange={(e) => changeStatus('/api/reservations', item.reservation_id, e.target.value, setReservations, reservations, 'Reservation')} disabled={busy || ['cancelled', 'fulfilled'].includes(item.status)}>{(item.status === 'pending' ? ['pending', 'confirmed', 'cancelled'] : item.status === 'confirmed' ? ['confirmed', 'cancelled', 'fulfilled'] : [item.status]).map((status) => <option key={status} value={status}>{status}</option>)}</select></div>
             </article>)}
             {reservations.length === 0 && <p>No reservations yet.</p>}
           </section>

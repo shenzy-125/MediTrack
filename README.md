@@ -4,27 +4,40 @@ Medicine availability and pharmacy discovery for customers, pharmacy owners, and
 
 ## Features
 
-- Customer search by medicine and location, price sorting, pharmacy contact details, and inventory update times.
+- Customer search by medicine and location, price sorting, pharmacy contact details, inventory update times, and a warning when stock data is older than 24 hours.
 - Customer availability enquiries, stock reservations, and reports for incorrect listings.
 - Pharmacy-owner profiles, verification status, medicine catalog, inventory management, enquiry queue, and reservation management.
 - Admin pharmacy verification, listing report review, platform counts, inventory metrics, and daily reservation activity.
 - Role-aware AI assistant for customer, pharmacy-owner, and admin workspaces (requires a Gemini or OpenAI API key in the backend environment).
-- PostgreSQL storage, Docker Compose for local database service, and a Postman request collection.
+- PostgreSQL storage, full-stack Docker Compose, GitHub Actions checks, and a Postman request collection.
+
+## Run the whole app with Docker
+
+Create `backend/.env` from the example if it does not already exist, and set your Gemini key there if you want the assistant enabled:
+
+```powershell
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
+```
+
+From the project root, start the database, API, and web app together:
+
+```powershell
+docker compose up --build
+```
+
+Open `http://localhost:5173`. The API is also reachable at `http://localhost:3002`; the database is initialized automatically when the backend container starts. Stop any locally running frontend/backend first to free ports 5173 and 3002. Stop the Docker stack with `Ctrl+C`, or run `docker compose down` in another terminal. `docker compose down -v` also deletes the local database volume and its data.
 
 ## Run locally
 
-Start PostgreSQL from the project root:
+Configure the backend environment once. Copy the example only if `backend/.env` does not already exist, then prepare the database and seed data:
 
 ```powershell
-docker compose up -d db
-```
-
-Configure and prepare the backend once:
-
-```powershell
-Copy-Item backend/.env.example backend/.env
+if (-not (Test-Path backend/.env)) { Copy-Item backend/.env.example backend/.env }
 cd backend
 npm install
+cd ..
+docker compose up -d db
+cd backend
 npm run db:setup
 ```
 
@@ -44,6 +57,8 @@ npm run dev
 ```
 
 Open the Vite URL shown in its terminal. The local API uses port 3002 and the IPv6 loopback address. Vite proxies `/api` requests to it.
+
+GitHub Actions runs the frontend linter/build and backend JavaScript syntax checks for pushes and pull requests.
 
 ## Account roles
 

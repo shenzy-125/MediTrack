@@ -71,6 +71,7 @@
 .pharmacy-name { font-weight: 650; }
 .card-footer { border-top: 1px solid #e3e8e6; margin-top: 1rem; padding-top: 0.8rem; }
 .card-footer small { color: #66756f; text-align: right; }
+.card-footer small.inventory-stale { color: #9a6510; font-weight: 650; }
 .error-message { color: #a32626; }
 .success-message { color: #16805f; }
 .auth-page { display: grid; min-height: calc(100vh - 4rem); padding: 2rem 1rem; place-items: center; }

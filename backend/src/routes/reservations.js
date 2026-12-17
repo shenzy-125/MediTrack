@@ -46,6 +46,10 @@ router.patch('/:reservationId', ...ownerOnly, async (req, res) => {
       await client.query('ROLLBACK')
       return res.status(409).json({ error: `This reservation is already ${previous.status}.` })
     }
+    if (previous.status === 'pending' && status === 'fulfilled') {
+      await client.query('ROLLBACK')
+      return res.status(409).json({ error: 'Confirm the reservation before marking it fulfilled.' })
+    }
     if (status === 'cancelled') {
       await client.query(
         `UPDATE inventory SET quantity=quantity+$1, updated_at=NOW()
@@ -78,15 +82,17 @@ router.post('/', ...customerOnly, async (req, res) => {
   try {
     await client.query('BEGIN')
     const stockResult = await client.query(
-      `SELECT inventory_id, quantity
-         FROM inventory
-        WHERE pharmacy_id = $1 AND medicine_id = $2
-        FOR UPDATE`,
+      `SELECT i.inventory_id, i.quantity
+         FROM inventory i
+         JOIN pharmacies p ON p.pharmacy_id=i.pharmacy_id
+        WHERE i.pharmacy_id = $1 AND i.medicine_id = $2
+          AND p.verification_status = 'verified'
+        FOR UPDATE OF i, p`,
       [Number(pharmacyId), Number(medicineId)],
     )
     if (stockResult.rowCount === 0) {
       await client.query('ROLLBACK')
-      return res.status(404).json({ error: 'This medicine is not listed by the selected pharmacy.' })
+      return res.status(404).json({ error: 'This medicine is not available from a verified pharmacy.' })
     }
     if (stockResult.rows[0].quantity < quantity) {
       await client.query('ROLLBACK')

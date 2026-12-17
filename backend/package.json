@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
+    "lint": "node --check src/server.js && node --check src/app.js && node --check src/db.js && node --check src/authTokens.js && node --check src/promoteAdmin.js && node --check src/setupDatabase.js && node --check src/routes/assistant.js && node --check src/routes/auth.js && node --check src/routes/admin.js && node --check src/routes/enquiries.js && node --check src/routes/medicines.js && node --check src/routes/pharmacies.js && node --check src/routes/reports.js && node --check src/routes/reservations.js",
     "db:setup": "node src/setupDatabase.js",
     "admin:promote": "node src/promoteAdmin.js"
   },
