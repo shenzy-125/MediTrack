@@ -32,6 +32,11 @@ npm run dev
 - `GET /api/enquiries` and `GET /api/reservations/owner` — owner request queues.
 - `GET /api/pharmacies/admin/pending`, `PATCH /api/pharmacies/admin/:id/verification` — admin verification queue.
 - `GET /api/admin/analytics`, `GET /api/admin/reports`, `PATCH /api/admin/reports/:id` — admin reports and platform activity.
+- `POST /api/assistant/chat` — authenticated AI chat for admins, customers, and pharmacy owners. The backend supplies role-scoped platform context.
 - `GET /api/health` — API and database status.
+
+## AI assistant
+
+The assistant supports Gemini (default) and OpenAI. Set `AI_PROVIDER=gemini` and `GEMINI_API_KEY` in `backend/.env`, or set `AI_PROVIDER=openai` and `OPENAI_API_KEY`. Optional model overrides are `GEMINI_MODEL` and `OPENAI_MODEL`. Restart the backend after changing `.env`. Keep provider keys out of frontend files and source control. The assistant is designed for MediTrack product guidance and operational summaries; it does not provide diagnosis, treatment, or dosage guidance.
 
 Protected write routes validate the signed-in role and derive the user ID from the token. Do not commit `.env` or use development credentials in production.

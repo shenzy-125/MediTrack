@@ -8,6 +8,7 @@ import reservationsRouter from './routes/reservations.js'
 import authRouter from './routes/auth.js'
 import adminRouter from './routes/admin.js'
 import reportsRouter from './routes/reports.js'
+import assistantRouter from './routes/assistant.js'
 
 const app = express()
 
@@ -20,6 +21,7 @@ app.get('/api/health', async (_req, res) => {
 })
 
 app.use('/api/auth', authRouter)
+app.use('/api/assistant', assistantRouter)
 app.use('/api/admin', adminRouter)
 app.use('/api/medicines', medicinesRouter)
 app.use('/api/pharmacies', pharmaciesRouter)
