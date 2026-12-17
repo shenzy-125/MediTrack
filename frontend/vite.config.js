@@ -6,7 +6,15 @@ export default defineConfig({
   plugins: [react()],
   server: {
     proxy: {
-      '/api': 'http://localhost:3001',
+      '/api': {
+        target: 'http://[::1]:3002',
+        changeOrigin: true,
+        configure(proxy) {
+          proxy.on('error', (error) => {
+            console.error(`MediTrack API proxy failed: ${error.code || error.message}`)
+          })
+        },
+      },
     },
   },
 })

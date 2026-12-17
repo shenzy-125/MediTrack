@@ -43,3 +43,11 @@ export function requireAuth(req, res, next) {
   req.auth = { userId: Number(claims.sub), role: claims.role }
   return next()
 }
+
+export function requireRole(...roles) {
+  return (req, res, next) => {
+    if (!req.auth) return res.status(401).json({ error: 'Sign in to access this resource.' })
+    if (!roles.includes(req.auth.role)) return res.status(403).json({ error: 'Your account does not have access to this resource.' })
+    return next()
+  }
+}

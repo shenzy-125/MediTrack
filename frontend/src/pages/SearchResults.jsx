@@ -9,6 +9,9 @@ export default function SearchResults() {
   const [results, setResults] = useState([])
   const [loading, setLoading] = useState(Boolean(query))
   const [error, setError] = useState('')
+  const [sort, setSort] = useState('location')
+  const [actionMessage, setActionMessage] = useState('')
+  const [busy, setBusy] = useState(false)
 
   useEffect(() => {
     if (!query) {
@@ -19,6 +22,7 @@ export default function SearchResults() {
 
     const searchParams = new URLSearchParams({ q: query })
     if (location) searchParams.set('location', location)
+    if (sort !== 'location') searchParams.set('sort', sort)
     const controller = new AbortController()
 
     fetch(`/api/medicines?${searchParams.toString()}`, { signal: controller.signal })
@@ -34,7 +38,37 @@ export default function SearchResults() {
       .finally(() => setLoading(false))
 
     return () => controller.abort()
-  }, [query, location])
+  }, [query, location, sort])
+
+  async function customerRequest(path, body, successMessage) {
+    const token = localStorage.getItem('meditrak_token')
+    const user = JSON.parse(localStorage.getItem('meditrak_user') || 'null')
+    if (!token || !user) {
+      const next = `${window.location.pathname}${window.location.search}`
+      window.location.assign(`/login?next=${encodeURIComponent(next)}`)
+      return
+    }
+    if (user.role !== 'customer') {
+      setActionMessage('Use a customer account to send enquiries, reserve medicines, or report listings.')
+      return
+    }
+    setBusy(true)
+    setActionMessage('')
+    try {
+      const response = await fetch(path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json', Authorization: `Bearer ${token}` },
+        body: JSON.stringify(body),
+      })
+      const data = await response.json()
+      if (!response.ok) throw new Error(data.error || 'Request failed.')
+      setActionMessage(successMessage)
+    } catch (requestError) {
+      setActionMessage(requestError.message)
+    } finally {
+      setBusy(false)
+    }
+  }
 
   return (
     <>
@@ -43,6 +77,14 @@ export default function SearchResults() {
         <p className="eyebrow">Medicine availability</p>
         <h1>Results for “{query || 'your search'}”</h1>
         {location && <p className="results-location">Near {location}</p>}
+        <label className="sort-control">Sort by
+          <select value={sort} onChange={(event) => setSort(event.target.value)}>
+            <option value="location">Location</option>
+            <option value="price_asc">Lowest price</option>
+            <option value="price_desc">Highest price</option>
+          </select>
+        </label>
+        {actionMessage && <p role="status" className="action-message">{actionMessage}</p>}
         {loading && <p role="status">Searching nearby pharmacies…</p>}
         {error && !loading && <p className="error-message" role="alert">{error}</p>}
         {!loading && !error && results.length === 0 && (
@@ -51,7 +93,14 @@ export default function SearchResults() {
         {!loading && results.length > 0 && (
           <section className="results-list" aria-label="Available pharmacies">
             {results.map((medicine) => (
-              <MedicineCard key={`${medicine.pharmacy_id}-${medicine.medicine_id}`} medicine={medicine} />
+              <MedicineCard
+                key={`${medicine.pharmacy_id}-${medicine.medicine_id}`}
+                medicine={medicine}
+                busy={busy}
+                onReserve={(item) => customerRequest('/api/reservations', { pharmacyId: item.pharmacy_id, medicineId: item.medicine_id, quantity: 1 }, `Reserved one ${item.medicine_name} at ${item.pharmacy_name}.`)}
+                onEnquire={(item, message) => customerRequest('/api/enquiries', { pharmacyId: item.pharmacy_id, medicineId: item.medicine_id, message }, `Your enquiry was sent to ${item.pharmacy_name}.`)}
+                onReport={(item) => customerRequest('/api/reports', { pharmacyId: item.pharmacy_id, medicineId: item.medicine_id }, 'Thanks. Your listing report was submitted for review.')}
+              />
             ))}
           </section>
         )}

@@ -6,6 +6,8 @@ import medicinesRouter from './routes/medicines.js'
 import pharmaciesRouter from './routes/pharmacies.js'
 import reservationsRouter from './routes/reservations.js'
 import authRouter from './routes/auth.js'
+import adminRouter from './routes/admin.js'
+import reportsRouter from './routes/reports.js'
 
 const app = express()
 
@@ -18,10 +20,12 @@ app.get('/api/health', async (_req, res) => {
 })
 
 app.use('/api/auth', authRouter)
+app.use('/api/admin', adminRouter)
 app.use('/api/medicines', medicinesRouter)
 app.use('/api/pharmacies', pharmaciesRouter)
 app.use('/api/enquiries', enquiriesRouter)
 app.use('/api/reservations', reservationsRouter)
+app.use('/api/reports', reportsRouter)
 
 app.use((req, res) => {
   res.status(404).json({ error: `Route not found: ${req.method} ${req.path}` })

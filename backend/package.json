@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "node --watch src/server.js",
     "start": "node src/server.js",
-    "db:setup": "node src/setupDatabase.js"
+    "db:setup": "node src/setupDatabase.js",
+    "admin:promote": "node src/promoteAdmin.js"
   },
   "dependencies": {
     "cors": "^2.8.6",

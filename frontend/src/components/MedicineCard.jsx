@@ -1,4 +1,8 @@
-export default function MedicineCard({ medicine }) {
+import { useState } from 'react'
+
+export default function MedicineCard({ medicine, onReserve, onEnquire, onReport, busy }) {
+  const [showEnquiry, setShowEnquiry] = useState(false)
+  const [message, setMessage] = useState('Can you confirm this medicine is available?')
   const updatedAt = medicine.updated_at
     ? new Intl.DateTimeFormat(undefined, { dateStyle: 'medium', timeStyle: 'short' }).format(new Date(medicine.updated_at))
     : 'Update time unavailable'
@@ -13,11 +17,23 @@ export default function MedicineCard({ medicine }) {
         <span className="availability">{medicine.quantity} in stock</span>
       </div>
       <p>{medicine.address}{medicine.location ? `, ${medicine.location}` : ''}</p>
+      {medicine.contact && <p>Contact: <a href={`tel:${medicine.contact}`}>{medicine.contact}</a></p>}
       {medicine.manufacturer && <p>Manufacturer: {medicine.manufacturer}</p>}
       <div className="card-footer">
         <strong>{new Intl.NumberFormat(undefined, { style: 'currency', currency: 'INR' }).format(Number(medicine.price))}</strong>
         <small>Updated {updatedAt}</small>
       </div>
+      <div className="card-actions">
+        <button type="button" onClick={() => onReserve(medicine)} disabled={busy}>Reserve one</button>
+        <button className="secondary-button" type="button" onClick={() => setShowEnquiry((open) => !open)} disabled={busy}>Ask pharmacy</button>
+        <button className="text-button" type="button" onClick={() => onReport(medicine)} disabled={busy}>Report listing</button>
+      </div>
+      {showEnquiry && (
+        <form className="enquiry-form" onSubmit={(event) => { event.preventDefault(); onEnquire(medicine, message); setShowEnquiry(false) }}>
+          <label>Message to pharmacy<textarea value={message} onChange={(event) => setMessage(event.target.value)} maxLength={2000} required /></label>
+          <button type="submit" disabled={busy}>Send enquiry</button>
+        </form>
+      )}
     </article>
   )
 }

@@ -11,6 +11,11 @@ WHERE u.email = 'demo.owner@meditrak.local'
     WHERE p.name = 'MediTrack Demo Pharmacy' AND p.address = '10 Example Road'
   );
 
+UPDATE pharmacies
+SET verification_status = 'verified'
+WHERE name = 'MediTrack Demo Pharmacy'
+  AND owner_id = (SELECT user_id FROM users WHERE email = 'demo.owner@meditrak.local');
+
 INSERT INTO medicines (name, manufacturer, category)
 SELECT 'Paracetamol 500 mg', 'Demo manufacturer', 'Pain relief'
 WHERE NOT EXISTS (SELECT 1 FROM medicines WHERE name = 'Paracetamol 500 mg');

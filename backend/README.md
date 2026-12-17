@@ -1,19 +1,37 @@
 # MediTrack API
 
-Express API backed by PostgreSQL. Start PostgreSQL from the project root with `docker compose up -d db`, copy `.env.example` to `.env`, then run `npm install`, `npm run db:setup`, and `npm run dev` from this folder.
+Express and PostgreSQL API. The local server defaults to `http://[::1]:3002` to match the Vite development setup.
 
-## Data model
+## Local setup
 
-The initial schema has `users`, `pharmacies`, `medicines`, `inventory`, `enquiries`, and `reservations`. Passwords are stored in `users.password_hash`, never as plaintext. Inventory has one row per pharmacy and medicine. `location` is plain text for the first version; it can later become structured coordinates for distance search.
+From the project root:
 
-## Endpoints
+```powershell
+docker compose up -d db
+Copy-Item backend/.env.example backend/.env
+```
 
+Then from `backend/`:
+
+```powershell
+npm install
+npm run db:setup
+npm run dev
+```
+
+`db:setup` is idempotent and applies the schema additions, then seeds the demo pharmacy and medicine. Run it again after pulling schema changes.
+
+## Main endpoints
+
+- `POST /api/auth/register`, `POST /api/auth/login` — create an account or receive a signed session token.
+- `GET /api/medicines?q=paracetamol&location=Mumbai&sort=price_asc` — verified pharmacies with stock, contact details, price, and update time.
+- `GET /api/medicines/catalog` — medicine catalog for inventory management.
+- `POST /api/enquiries`, `POST /api/reservations`, `POST /api/reports` — customer actions; send `Authorization: Bearer <token>`.
+- `GET /api/pharmacies/mine`, `POST /api/pharmacies`, `PATCH /api/pharmacies/mine` — owner profile.
+- `GET /api/pharmacies/mine/inventory`, `PUT /api/pharmacies/:id/inventory` — owner inventory; quantities can be set to zero to mark unavailable.
+- `GET /api/enquiries` and `GET /api/reservations/owner` — owner request queues.
+- `GET /api/pharmacies/admin/pending`, `PATCH /api/pharmacies/admin/:id/verification` — admin verification queue.
+- `GET /api/admin/analytics`, `GET /api/admin/reports`, `PATCH /api/admin/reports/:id` — admin reports and platform activity.
 - `GET /api/health` — API and database status.
-- `GET /api/medicines?q=paracetamol&location=Mumbai` — medicines with positive stock and pharmacy details.
-- `GET /api/pharmacies?location=Mumbai` — pharmacy directory.
-- `GET /api/pharmacies/:id/inventory` — one pharmacy's inventory.
-- `PUT /api/pharmacies/:id/inventory` — upsert stock; JSON body: `{ "items": [{ "medicineId": 1, "quantity": 10, "price": 25.5 }] }`.
-- `POST /api/enquiries` — create an enquiry; body fields: `userId`, `pharmacyId`, `medicineId`, `message`.
-- `POST /api/reservations` — reserve stock; body fields: `userId`, `pharmacyId`, `medicineId`, and optional `quantity` (defaults to 1). A successful reservation reduces available inventory in the same database transaction.
 
-`db:setup` creates the schema and an example pharmacy with demo stock. The demo owner has a disabled password and cannot sign in. This API has no authentication or owner authorization yet, so keep it local and use only demo records until authentication is added.
+Protected write routes validate the signed-in role and derive the user ID from the token. Do not commit `.env` or use development credentials in production.

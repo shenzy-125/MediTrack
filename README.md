@@ -1,47 +1,65 @@
 # MediTrack
 
-Medicine availability and nearby pharmacy discovery.
+Medicine availability and pharmacy discovery for customers, pharmacy owners, and administrators.
 
-## Project structure
+## Features
 
-- `frontend/` — React and Vite web application.
-- `backend/` — Express API and PostgreSQL schema for users, pharmacies, medicines, inventory, enquiries, and reservations.
-- `docker-compose.yml` — local PostgreSQL service.
+- Customer search by medicine and location, price sorting, pharmacy contact details, and inventory update times.
+- Customer availability enquiries, stock reservations, and reports for incorrect listings.
+- Pharmacy-owner profiles, verification status, medicine catalog, inventory management, enquiry queue, and reservation management.
+- Admin pharmacy verification, listing report review, platform counts, inventory metrics, and daily reservation activity.
+- PostgreSQL storage, Docker Compose for local database service, and a Postman request collection.
 
-## Run the frontend
+## Run locally
 
-```powershell
-cd frontend
-npm install
-npm run dev
-```
-
-The development server prints its local URL in the terminal.
-
-## Run the backend
-
-Install Docker Desktop, then from the project root:
+Start PostgreSQL from the project root:
 
 ```powershell
 docker compose up -d db
+```
+
+Configure and prepare the backend once:
+
+```powershell
 Copy-Item backend/.env.example backend/.env
 cd backend
 npm install
 npm run db:setup
+```
+
+In one terminal, run the API:
+
+```powershell
+cd backend
 npm run dev
 ```
 
-In a second terminal, start the frontend:
+In another terminal, run the web app:
 
 ```powershell
 cd frontend
+npm install
 npm run dev
 ```
 
-Vite proxies `/api` requests to the backend on port 3001. Try `http://localhost:3001/api/health` or search with `http://localhost:5173/api/medicines?q=paracetamol`.
+Open the Vite URL shown in its terminal. The local API uses port 3002 and the IPv6 loopback address. Vite proxies `/api` requests to it.
 
-## Test the API in Postman
+## Account roles
 
-Import `backend/MediTrack.postman_collection.json` into Postman. The collection includes the health check, medicine search, pharmacy inventory, enquiry, and reservation requests. Set its `userId`, `pharmacyId`, and `medicineId` variables to IDs in your local database before sending write requests.
+- Register as **Customer** to search, enquire, reserve, and report a listing.
+- Register as **Pharmacy owner** to submit a pharmacy for review and manage its inventory after sign-in.
+- To make a local account an admin, first register it, then run from `backend/`:
 
-The demo inventory and database password in `docker-compose.yml` are for local development. Inventory updates and user IDs are not protected by authentication yet; keep this API on your local machine until authentication and pharmacy-owner authorization are added.
+  ```powershell
+  npm run admin:promote -- your-email@example.com
+  ```
+
+  Sign out and back in to refresh the account role in its session.
+
+Pharmacy listings appear in customer search after an administrator verifies the pharmacy. The demo pharmacy is marked verified by the seed script.
+
+## Postman
+
+Import the requests under `postman/collections/MediTrack API` and use the `postman/globals/workspace.globals.yaml` values (`baseUrl` defaults to `http://localhost:3002`). Register or sign in to get a token, set the `token` global, then send protected requests. Enquiry and reservation bodies do not accept a `userId`; the API gets it from the token.
+
+`backend/.env` and the local database credentials are for development. Do not commit `.env` or reuse its secrets in production.

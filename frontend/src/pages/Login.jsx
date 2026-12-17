@@ -32,7 +32,7 @@ export default function Login() {
           throw new Error(`The API returned a non-JSON response (HTTP ${response.status}). Check the backend terminal for an error.`)
         }
       } else {
-        throw new Error(`The API returned an empty response (HTTP ${response.status}). Make sure the backend is running on port 3001 and PostgreSQL is running.`)
+        throw new Error(`The API returned an empty response (HTTP ${response.status}). Make sure the backend is running on port 3002 and PostgreSQL is running.`)
       }
       if (!response.ok) throw new Error(data.error || 'Could not sign in. Please try again.')
 
@@ -43,6 +43,10 @@ export default function Login() {
       localStorage.setItem('meditrak_token', data.token)
       localStorage.setItem('meditrak_user', JSON.stringify(data.user))
       setMessage(`Welcome${data.user.name ? `, ${data.user.name}` : ''}! You are signed in.`)
+      const requestedPath = new URLSearchParams(window.location.search).get('next')
+      const defaultPath = data.user.role === 'admin' ? '/admin' : data.user.role === 'pharmacy_owner' ? '/pharmacy' : '/'
+      const nextPath = requestedPath?.startsWith('/') ? requestedPath : defaultPath
+      window.setTimeout(() => window.location.assign(nextPath), 500)
     } catch (requestError) {
       setError(requestError.message)
     } finally {
