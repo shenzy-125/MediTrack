@@ -37,6 +37,35 @@ router.get('/analytics', async (_req, res) => {
   })
 })
 
+router.get('/reservations', async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT r.reservation_id, r.status, r.quantity, r.created_at,
+            u.name AS customer_name, u.email AS customer_email,
+            p.name AS pharmacy_name, p.location,
+            m.name AS medicine_name
+       FROM reservations r
+       JOIN users u ON u.user_id=r.user_id
+       JOIN pharmacies p ON p.pharmacy_id=r.pharmacy_id
+       JOIN medicines m ON m.medicine_id=r.medicine_id
+      ORDER BY r.created_at DESC LIMIT 200`,
+  )
+  res.json({ reservations: rows })
+})
+
+router.get('/customers', async (_req, res) => {
+  const { rows } = await pool.query(
+    `SELECT u.user_id, u.name, u.email, u.created_at,
+            COUNT(DISTINCT e.enquiry_id)::int AS enquiries,
+            COUNT(DISTINCT r.reservation_id)::int AS reservations
+       FROM users u
+       LEFT JOIN enquiries e ON e.user_id=u.user_id
+       LEFT JOIN reservations r ON r.user_id=u.user_id
+      WHERE u.role='customer'
+      GROUP BY u.user_id ORDER BY u.created_at DESC LIMIT 200`,
+  )
+  res.json({ customers: rows })
+})
+
 router.get('/reports', async (_req, res) => {
   const { rows } = await pool.query(
     `SELECT r.report_id, r.description, r.status, r.created_at, r.updated_at,
