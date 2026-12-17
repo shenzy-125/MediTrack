@@ -27,7 +27,13 @@ router.post('/chat', requireAuth, requireRole(...allowedRoles), async (req, res)
   if (!apiKey) return res.status(503).json({ error: `AI is not configured. Add ${provider === 'openai' ? 'OPENAI_API_KEY' : 'GEMINI_API_KEY'} to backend/.env and restart the backend.` })
 
   try {
-    const context = await getRoleContext(req.auth)
+    let context
+    try {
+      context = await getRoleContext(req.auth)
+    } catch (error) {
+      console.error('Assistant context query failed:', error.message)
+      return res.status(500).json({ error: 'Could not load MediTrack data for the assistant. Check that PostgreSQL is running and review the backend terminal.' })
+    }
     const instructions = [
       'You are MediTrack Assistant, a helpful assistant inside the MediTrack medicine availability and pharmacy platform.',
       `The signed-in stakeholder role is ${req.auth.role}. Tailor help to this role.`,
@@ -43,7 +49,15 @@ router.post('/chat', requireAuth, requireRole(...allowedRoles), async (req, res)
     res.json({ answer, provider })
   } catch (error) {
     console.error('Assistant request failed:', error.message)
-    res.status(error.status || 502).json({ error: error.status ? error.message : 'The AI service could not respond. Check the provider key and try again.' })
+    const providerName = provider === 'openai' ? 'OpenAI' : 'Gemini'
+    const detail = error.providerMessage
+      ? `${providerName} returned HTTP ${error.providerStatus}: ${error.providerMessage}`
+      : error.name === 'TimeoutError' || error.name === 'AbortError'
+        ? `The ${providerName} request timed out. Check your connection and try again.`
+        : error.cause?.code
+          ? `Could not connect to ${providerName} (${error.cause.code}). Check the backend internet connection.`
+          : `The ${providerName} request failed. Check the backend terminal for details.`
+    res.status(502).json({ error: detail.replace(/AIza[\w-]+|sk-[\w-]+/g, '[redacted key]').slice(0, 500) })
   }
 })
 
@@ -89,7 +103,12 @@ async function askOpenAI(apiKey, instructions, messages) {
     signal: AbortSignal.timeout(30000),
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error?.message || `OpenAI returned HTTP ${response.status}.`)
+  if (!response.ok) {
+    const error = new Error(data.error?.message || 'The provider rejected the request.')
+    error.providerStatus = response.status
+    error.providerMessage = error.message
+    throw error
+  }
   const answer = (data.output || []).flatMap((item) => item.content || []).filter((item) => item.type === 'output_text').map((item) => item.text).join('\n').trim()
   if (!answer) throw new Error('OpenAI returned an empty response.')
   return answer
@@ -108,7 +127,12 @@ async function askGemini(apiKey, instructions, messages) {
     signal: AbortSignal.timeout(30000),
   })
   const data = await response.json().catch(() => ({}))
-  if (!response.ok) throw new Error(data.error?.message || `Gemini returned HTTP ${response.status}.`)
+  if (!response.ok) {
+    const error = new Error(data.error?.message || 'The provider rejected the request.')
+    error.providerStatus = response.status
+    error.providerMessage = error.message
+    throw error
+  }
   const answer = data.candidates?.[0]?.content?.parts?.map((part) => part.text || '').join('').trim()
   if (!answer) throw new Error('Gemini returned an empty response.')
   return answer
