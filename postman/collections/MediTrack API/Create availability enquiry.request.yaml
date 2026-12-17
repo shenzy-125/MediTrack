@@ -3,11 +3,11 @@ url: "{{baseUrl}}/api/enquiries"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: Bearer {{token}}
 body:
   type: json
   content: |-
     {
-      "userId": {{userId}},
       "pharmacyId": {{pharmacyId}},
       "medicineId": {{medicineId}},
       "message": "Please confirm whether this medicine is available."

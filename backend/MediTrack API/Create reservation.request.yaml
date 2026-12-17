@@ -3,11 +3,11 @@ url: "{{baseUrl}}/api/reservations"
 method: POST
 headers:
   Content-Type: application/json
+  Authorization: Bearer {{token}}
 body:
   type: json
   content: |-
     {
-      "userId": {{userId}},
       "pharmacyId": {{pharmacyId}},
       "medicineId": {{medicineId}},
       "quantity": 1

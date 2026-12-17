@@ -1,13 +1,14 @@
 import { Router } from 'express'
 import { pool } from '../db.js'
+import { requireAuth } from '../authTokens.js'
 
 const router = Router()
 
-router.post('/', async (req, res) => {
-  const { userId, pharmacyId, medicineId, quantity = 1 } = req.body ?? {}
-  if (![userId, pharmacyId, medicineId].every((id) => Number.isSafeInteger(Number(id)) && Number(id) > 0) ||
+router.post('/', requireAuth, async (req, res) => {
+  const { pharmacyId, medicineId, quantity = 1 } = req.body ?? {}
+  if (![pharmacyId, medicineId].every((id) => Number.isSafeInteger(Number(id)) && Number(id) > 0) ||
       !Number.isInteger(quantity) || quantity < 1 || quantity > 100) {
-    return res.status(400).json({ error: 'Provide valid userId, pharmacyId, medicineId, and quantity (1–100).' })
+    return res.status(400).json({ error: 'Provide valid pharmacyId, medicineId, and quantity (1–100).' })
   }
 
   const client = await pool.connect()
@@ -37,14 +38,14 @@ router.post('/', async (req, res) => {
       `INSERT INTO reservations (user_id, pharmacy_id, medicine_id, quantity)
        VALUES ($1, $2, $3, $4)
        RETURNING reservation_id, status, quantity, created_at`,
-      [Number(userId), Number(pharmacyId), Number(medicineId), quantity],
+      [req.auth.userId, Number(pharmacyId), Number(medicineId), quantity],
     )
     await client.query('COMMIT')
     res.status(201).json({ reservation: rows[0] })
   } catch (error) {
     await client.query('ROLLBACK')
     if (error.code === '23503') {
-      return res.status(400).json({ error: 'The user, pharmacy, or medicine ID does not exist.' })
+      return res.status(400).json({ error: 'The pharmacy or medicine ID does not exist.' })
     }
     throw error
   } finally {

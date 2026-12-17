@@ -1,11 +1,11 @@
 import { Router } from 'express'
 import { promisify } from 'node:util'
-import { randomBytes, scrypt as scryptCallback, timingSafeEqual, createHmac } from 'node:crypto'
+import { randomBytes, scrypt as scryptCallback, timingSafeEqual } from 'node:crypto'
 import { pool } from '../db.js'
+import { createToken } from '../authTokens.js'
 
 const router = Router()
 const scrypt = promisify(scryptCallback)
-const TOKEN_SECRET = process.env.AUTH_SECRET || randomBytes(32).toString('hex')
 
 async function hashPassword(password) {
   const salt = randomBytes(16).toString('hex')
@@ -19,16 +19,6 @@ async function verifyPassword(password, storedHash) {
   const expected = Buffer.from(keyHex, 'hex')
   const actual = await scrypt(password, salt, expected.length)
   return expected.length === actual.length && timingSafeEqual(expected, actual)
-}
-
-function createToken(user) {
-  const payload = Buffer.from(JSON.stringify({
-    sub: String(user.user_id),
-    role: user.role,
-    exp: Math.floor(Date.now() / 1000) + 60 * 60 * 8,
-  })).toString('base64url')
-  const signature = createHmac('sha256', TOKEN_SECRET).update(payload).digest('base64url')
-  return `${payload}.${signature}`
 }
 
 function respondWithUser(res, user, status = 200) {
